@@ -1,0 +1,64 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "gptzero",
+  "title": "GPTZero",
+  "description": "Scan text with GPTZero to detect AI-generated writing.",
+  "icon": "extension-icon.png",
+  "author": "varun_aditya",
+  "platforms": [
+    "macOS",
+    "Windows"
+  ],
+  "categories": [
+    "Productivity"
+  ],
+  "keywords": [
+    "ai detection",
+    "ai detector",
+    "gptzero"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "scan-text-for-ai-detection",
+      "title": "Scan for AI Detection",
+      "description": "Scan selected or pasted text with GPTZero for AI-generated writing.",
+      "mode": "view",
+      "keywords": [
+        "AI Detection",
+        "AI Detector",
+        "Check for AI"
+      ]
+    }
+  ],
+  "preferences": [
+    {
+      "name": "sessionJson",
+      "type": "password",
+      "required": true,
+      "title": "Session JSON",
+      "description": "Paste the full JSON value of sb-lydqhgdzhvsqlcobdfxi-auth-token from Local Storage on app.gptzero.me.",
+      "placeholder": "{\"access_token\":\"...\",\"refresh_token\":\"...\"}"
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.24",
+    "@raycast/utils": "^1.17.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^2.0.4",
+    "@types/node": "22.19.17",
+    "@types/react": "19.0.10",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "build": "ray build",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint",
+    "prepublishOnly": "echo \"\\n\\nIt seems like you are trying to publish the Raycast extension to npm.\\n\\nIf you did intend to publish it to npm, remove the \\`prepublishOnly\\` script and rerun \\`npm publish\\` again.\\nIf you wanted to publish it to the Raycast Store instead, use \\`npm run publish\\` instead.\\n\\n\" && exit 1",
+    "publish": "npx @raycast/api@latest publish"
+  }
+}
