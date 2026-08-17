@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Color, Detail, Form, Icon, List, Toast, getSelectedText, openExtensionPreferences, showToast, useNavigation } from "@raycast/api";
 import { getProgressIcon, useForm } from "@raycast/utils";
 import { useEffect, useState } from "react";
-import { DocumentResult, SentenceResult, ScanMode, SessionExpiredError, countWords, ensureSessionFromPreferences, getScanWarnings, gptzeroDocumentUrl, languageName, scanText } from "./lib/gptzero";
+import { DocumentResult, SentenceResult, ScanMode, SessionExpiredError, countWords, ensureSessionFromPreferences, getAccountUsage, getScanWarnings, gptzeroDocumentUrl, languageName, scanText, usageAccessoryText } from "./lib/gptzero";
 
 type ClassKey = "ai" | "mixed" | "human";
 type ScanValues = { text: string };
@@ -179,6 +179,7 @@ function ResultsView({ text, document, mode }: { text: string; document: Documen
 }
 
 function ScanForm({ isSubmitting, onSubmit }: { isSubmitting: boolean; onSubmit: (values: ScanValues) => Promise<void> }) {
+  const [usageText, setUsageText] = useState<string>();
   const { handleSubmit, itemProps, values, setValue } = useForm<ScanValues>({
     onSubmit,
     validation: {
@@ -202,10 +203,24 @@ function ScanForm({ isSubmitting, onSubmit }: { isSubmitting: boolean; onSubmit:
     };
   }, [setValue]);
 
+  useEffect(() => {
+    if (isSubmitting) return;
+    let cancelled = false;
+    getAccountUsage()
+      .then((usage) => {
+        if (cancelled || !usage) return;
+        setUsageText(usageAccessoryText(usage));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [isSubmitting]);
+
   const text = values.text ?? "";
 
   return (
-    <Form isLoading={isSubmitting} actions={
+    <Form isLoading={isSubmitting} searchBarAccessory={usageText ? <Form.LinkAccessory target="https://app.gptzero.me" text={usageText} /> : undefined} actions={
         <ActionPanel>
           <ActionPanel.Section>
             <Action.SubmitForm title="Scan Text" icon={Icon.MagnifyingGlass} onSubmit={handleSubmit} />

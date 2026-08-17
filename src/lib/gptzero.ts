@@ -244,6 +244,35 @@ async function verifyLogin(accessToken: string): Promise<boolean> {
   return response.ok;
 }
 
+export type AccountUsage = { creditsRemaining: number };
+
+export function usageAccessoryText(usage: AccountUsage): string {
+  const amount = usage.creditsRemaining.toLocaleString("en-US");
+  return `${amount} credit${usage.creditsRemaining === 1 ? "" : "s"} left`;
+}
+
+export async function getAccountUsage(): Promise<AccountUsage | null> {
+  const accessToken = await getValidAccessToken();
+  if (!accessToken) return null;
+  const sub = decodeJwtPayload(accessToken)?.sub;
+  if (!sub) return null;
+
+  const response = await fetch(`https://api.gptzero.me/v4/users/${encodeURIComponent(sub)}/plan`, {
+    headers: {
+      "Authorization": `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
+    },
+  });
+  if (!response.ok) return null;
+
+  const payload = (await response.json()) as { data?: { plan?: { word_limit?: number | null }; usage?: { monthly?: { words?: number } } } };
+  const limit = payload.data?.plan?.word_limit;
+  if (typeof limit !== "number") return null;
+  const used = payload.data?.usage?.monthly?.words ?? 0;
+  return { creditsRemaining: Math.max(0, limit - used) };
+}
+
 async function getValidAccessToken(): Promise<string | null> {
   let session = await readSession();
   if (!session?.accessToken) return null;
@@ -267,7 +296,7 @@ async function postAiText(accessToken: string, document: string, interpretabilit
   const response = await fetch("https://api.gptzero.me/v3/ai/text", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${accessToken}`,
+      "Authorization": `Bearer ${accessToken}`,
       "Content-Type": "application/json",
       "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36",
     },
